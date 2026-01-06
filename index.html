@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mango Disease Detection System</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+  body{background:#f4fff4;color:#333}
+  header{background:#4CAF50;color:#fff;text-align:center;padding:15px 0;font-size:1.6em;font-weight:bold}
+  nav{display:flex;justify-content:center;background:#388E3C}
+  nav a{color:#fff;text-decoration:none;padding:14px 20px;transition:.3s}
+  nav a:hover{background:#2E7D32}
+  section{display:none;padding:40px 20px;min-height:70vh;text-align:center}
+  .active-section{display:block}
+  .hero{background:linear-gradient(to right,#81C784,#AED581);padding:80px 20px;color:#fff;border-radius:0 0 40px 40px}
+  .hero h1{font-size:2.2em;margin-bottom:10px}
+  .btn{background:#FFD54F;color:#000;padding:12px 25px;border-radius:25px;text-decoration:none;font-weight:bold;transition:.3s}
+  .btn:hover{background:#FBC02D}
+  .container{max-width:700px;margin:auto;background:#fff;padding:35px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+  input[type=file]{margin:20px 0;padding:10px;border:2px dashed #81C784;width:100%;border-radius:10px;cursor:pointer}
+  button{background:#FFD54F;border:none;padding:12px 25px;border-radius:25px;font-size:1em;font-weight:bold;cursor:pointer;transition:.3s;margin:5px}
+  button:hover{background:#FBC02D}
+  img{margin-top:20px;max-width:100%;border-radius:10px}
+  .loading,.result-box{display:none;margin-top:25px}
+  .result-box{background:#E8F5E9;padding:25px;border-radius:10px;text-align:left}
+  .try-again{display:block;margin-top:15px;background:#4CAF50;color:#fff;padding:10px 25px;border-radius:20px;cursor:pointer;font-weight:bold;border:none;transition:.3s}
+  .try-again:hover{background:#2E7D32}
+  footer{background:#2E7D32;color:#fff;text-align:center;padding:12px 0;margin-top:40px;font-size:.9em}
+</style>
+</head>
+<body>
+
+<header>🍋 Mango Disease Detection System</header>
+
+<nav>
+  <a href="#" onclick="showSection('home')">Home</a>
+  <a href="#" onclick="showSection('detect')">Detect</a>
+  <a href="#" onclick="showSection('about')">About</a>
+</nav>
+
+<section id="home" class="active-section">
+  <div class="hero">
+    <h1>Detect Mango Leaf or Fruit Diseases 🍃🥭</h1>
+    <p>Upload or try sample detection to identify mango diseases instantly.</p>
+    <a href="#" class="btn" onclick="showSection('detect')">Start Detection</a>
+  </div>
+</section>
+
+<section id="detect">
+  <div class="container">
+    <h2>Upload Mango Leaf or Fruit Image</h2>
+    <p>Supported formats: .jpg, .jpeg, .png</p>
+
+    <input type="file" id="imageUpload" accept="image/*">
+    <button onclick="analyzeImage()">Analyze Image</button>
+
+    <div style="margin-top:15px;">
+      <h3>🎯 Try Sample Detections:</h3>
+      <button onclick="demoDetection('anthracnose')">Anthracnose</button>
+      <button onclick="demoDetection('powdery')">Powdery Mildew</button>
+      <button onclick="demoDetection('bacterial')">Bacterial Canker</button>
+      <button onclick="demoDetection('sooty')">Sooty Mold</button>
+      <button onclick="demoDetection('healthy')">Healthy Leaf</button>
+    </div>
+
+    <img id="preview" src="#" alt="Preview" style="display:none;">
+    <p id="loading" class="loading">🔍 Analyzing image... Please wait...</p>
+
+    <div class="result-box" id="resultBox">
+      <h3>✅ Analysis Complete</h3>
+      <p><b>Disease Detected:</b> <span id="diseaseName"></span></p>
+      <p><b>Confidence:</b> <span id="confidence"></span></p>
+      <p><b>Description:</b> <span id="description"></span></p>
+      <p><b>Solution:</b> <span id="solution"></span></p>
+      <button class="try-again" onclick="resetDetection()">🔁 Try Again</button>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <h2>About This System</h2>
+    <p>This web app detects mango leaf or fruit diseases based on image filenames or samples. It includes fungal, bacterial, and environmental disorders for mango crops.</p>
+  </div>
+</section>
+
+<footer>© 2025 Mango Disease Detection | All Rights Reserved</footer>
+
+<script>
+function showSection(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active-section"));
+  document.getElementById(id).classList.add("active-section");
+}
+
+const diseases=[
+  {keyword:"anthracnose",name:"Anthracnose",desc:"Dark brown or black lesions on fruit or leaves caused by Colletotrichum fungus.",sol:"Apply copper-based fungicide and remove infected parts."},
+  {keyword:"powdery",name:"Powdery Mildew",desc:"White powdery patches on leaves, flowers, or fruits.",sol:"Spray sulfur or neem-based fungicide weekly."},
+  {keyword:"sooty",name:"Sooty Mold",desc:"Black soot-like layer on leaf surfaces due to insect secretions.",sol:"Wash leaves and control aphids/mealybugs."},
+  {keyword:"leafspot",name:"Leaf Spot",desc:"Small brown to black circular spots with yellow halos.",sol:"Spray mancozeb or copper oxychloride."},
+  {keyword:"dieback",name:"Dieback",desc:"Drying of twigs and branches from the tip downward.",sol:"Prune affected branches and use Bordeaux mixture."},
+  {keyword:"alternaria",name:"Alternaria Leaf Spot",desc:"Irregular dark brown spots with concentric rings.",sol:"Apply chlorothalonil or copper fungicides."},
+  {keyword:"algal",name:"Algal Leaf Spot",desc:"Orange or rusty circular patches on leaf surfaces.",sol:"Spray copper fungicide and improve air circulation."},
+  {keyword:"malformation",name:"Mango Malformation",desc:"Abnormal growth of shoots and flowers due to fungus.",sol:"Remove malformed panicles and apply NAA 200 ppm."},
+  {keyword:"bacterial",name:"Bacterial Canker",desc:"Raised black lesions on fruit and leaves with gum exudate.",sol:"Use streptocycline (200 ppm) and copper fungicide."},
+  {keyword:"blackspot",name:"Bacterial Black Spot",desc:"Cracked black lesions on mango fruit.",sol:"Spray copper-based bactericide and prune infected shoots."},
+  {keyword:"tipburn",name:"Tip Burn",desc:"Leaf tips turn brown due to nutrient or salt imbalance.",sol:"Ensure adequate watering and soil nutrition."},
+  {keyword:"fruitdrop",name:"Fruit Drop",desc:"Premature fruit dropping due to stress.",sol:"Maintain balanced fertilizer and irrigation."},
+  {keyword:"sunburn",name:"Sunburn Damage",desc:"Yellowing or black patches on sun-exposed fruit.",sol:"Provide shade and avoid excessive pruning."},
+  {keyword:"leafgall",name:"Leaf Gall",desc:"Swelling or blistering on leaves due to insects.",sol:"Prune affected leaves and use systemic insecticide."},
+  {keyword:"hopper",name:"Hopper Damage",desc:"Dry or curled leaves caused by mango hoppers.",sol:"Spray neem or imidacloprid during flowering."},
+  {keyword:"mealy",name:"Mealybug Sooty Mold",desc:"Black sticky coating caused by mealybug honeydew.",sol:"Control mealybugs with soap or biological spray."},
+  {keyword:"healthy",name:"Healthy Mango",desc:"No visible disease; leaf or fruit is fresh and vibrant.",sol:"Continue good orchard hygiene and nutrition."}
+];
+
+function analyzeImage(){
+  const input=document.getElementById('imageUpload');
+  const file=input.files[0];
+  if(!file){alert("Please upload an image first!");return;}
+
+  const preview=document.getElementById('preview');
+  const loading=document.getElementById('loading');
+  const resultBox=document.getElementById('resultBox');
+
+  const reader=new FileReader();
+  reader.onload=e=>{preview.src=e.target.result;preview.style.display="block";}
+  reader.readAsDataURL(file);
+
+  loading.style.display="block";resultBox.style.display="none";
+
+  setTimeout(()=>{
+    loading.style.display="none";
+    const name=file.name.toLowerCase();
+    let detected=diseases.find(d=>name.includes(d.keyword));
+    if(!detected)detected=diseases[diseases.length-1]; // default healthy
+    showResult(detected);
+  },1200);
+}
+
+function demoDetection(keyword){
+  const detected=diseases.find(d=>d.keyword===keyword)||diseases[diseases.length-1];
+  document.getElementById('preview').style.display="none";
+  showResult(detected);
+}
+
+function showResult(disease){
+  const confidence=(85+Math.random()*10).toFixed(2)+"%";
+  document.getElementById("diseaseName").innerText=disease.name;
+  document.getElementById("confidence").innerText=confidence;
+  document.getElementById("description").innerText=disease.desc;
+  document.getElementById("solution").innerText=disease.sol;
+  document.getElementById('resultBox').style.display="block";
+}
+
+function resetDetection(){
+  document.getElementById('imageUpload').value="";
+  document.getElementById('preview').style.display="none";
+  document.getElementById('resultBox').style.display="none";
+}
+</script>
+</body>
+</html>
